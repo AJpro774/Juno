@@ -134,6 +134,13 @@ Built with **Cursor** and the open-source toolchain listed per version.
 - **Work:** Against `main` @ `a6819deb6b345a1d92547fd698ba827877d3955b` (v13.0.0; prior weekly PRs still unmerged). Re-applied still-relevant weekly fixes from 2026-10-10, then fixed CI: install **wasm-pack** before IDE `build:wasm`, and install Tauri Linux GTK/WebKit packages for `desktop-check`. Advanced deps: marked **18.1.1**, `@mlc-ai/web-llm` **0.2.86**, `dompurify` override **3.4.17**, `@tauri-apps/cli` **2.12.3**, desktop Tauri crates **2.12.4** (+ plugin lock refresh), `wasm-encoder`/`wasmparser` **0.262**; Cargo lock patches (`serde_json` **1.0.154**, `libc`, `tokio`, `syn`); kept Monaco **0.55.1**, Capacitor **7.6.9**, Vite **8.3.4**; refreshed sitemaps `lastmod` to **2026-10-17** and rebuilt `ide/public/pkg` on Rust **1.99.1**
 - **Software:** Rust 1.99.1, Cargo, wasm-pack, Vite 8.3.4, Monaco 0.55.1, TypeScript 7.0.2, marked 18.1.1, Tauri 2.12.4, Capacitor 7, wllama 3.8.1, Node.js
 
+## Weekly maintenance — 2026-12-05
+
+- **Author:** Alexander James Patton
+- **Built with:** Cursor Automation (weekly maintenance agent); Cursor Grok 4.5
+- **Work:** Against `main` @ `a6819deb6b345a1d92547fd698ba827877d3955b` (v13.0.0; prior weekly PRs still unmerged). Re-applied still-relevant weekly fixes from 2026-10-17. Bugs: dropped unused `serde-wasm-bindgen` from `juni-wasm`; removed unused workspace `authors` field (Rust 1.100 warning). Advanced deps: Vite **8.4.1**, marked **18.4.0**, `@mlc-ai/web-llm` **0.2.89**, `dompurify` override **3.5.1**, `@tauri-apps/cli` / Tauri crates **2.13.0**, Capacitor **7.6.11**, `@wllama/wllama` **3.13.0**, `wasm-encoder`/`wasmparser` **0.264** (re-integrated `MemArg` → `target`/`ordering`), `wasm-bindgen` **0.2.130**, `toml` **1.2.3**; Kuni audit overrides (`tar` **8.1.3**, `minimatch` **11.0.10**, `glob` **15.0.0**); kept Monaco **0.55.1**. Refreshed sitemaps `lastmod` to **2026-12-05** and rebuilt `ide/public/pkg` on Rust **1.100.1**
+- **Software:** Rust 1.100.1, Cargo, wasm-pack, Vite 8.4.1, Monaco 0.55.1, TypeScript 7.0.2, marked 18.4.0, Tauri 2.13.0, Capacitor 7.6.11, wllama 3.13.0, Node.js
+
 ---
 
 Thank you to the maintainers of Rust, WebAssembly, WebGPU, Vite, and Monaco.

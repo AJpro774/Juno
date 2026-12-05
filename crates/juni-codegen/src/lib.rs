@@ -13,7 +13,8 @@ pub use notice::{BUILT_WITH, REQUIRED_NOTICE};
 use wasm_encoder::{
     BlockType, CodeSection, ConstExpr, CustomSection, EntityType, ExportKind, ExportSection,
     Function, FunctionSection, GlobalSection, GlobalType, ImportSection, Instruction, MemArg,
-    MemorySection, MemoryType, Module, ProducersField, ProducersSection, TypeSection, ValType,
+    MemArgTarget, MemorySection, MemoryType, Module, ProducersField, ProducersSection, TypeSection,
+    ValType,
 };
 
 /// Builtin (`env`) import indices as referenced by codegen, before pruning:
@@ -203,7 +204,13 @@ impl ImportPlan {
             .expect("builtin import referenced but not laid out; discovery pass missed it")
     }
 
-    fn extern_call(&self, module: &str, name: &str, params: &[ValType], ret: Option<ValType>) -> u32 {
+    fn extern_call(
+        &self,
+        module: &str,
+        name: &str,
+        params: &[ValType],
+        ret: Option<ValType>,
+    ) -> u32 {
         let key = extern_key_parts(module, name, params, ret);
         *self.extern_index.get(&key).unwrap_or_else(|| {
             panic!("extern `{module}.{name}` called with a signature that was never declared")
@@ -213,31 +220,117 @@ impl ImportPlan {
 
 /// Builtin import names indexed by logical id (same order as the type table).
 const BUILTIN_IMPORT_NAMES: [&str; BUILTIN_IMPORT_COUNT as usize] = [
-    "sqrt_f32", "webgpu_stub", "print_str", "print_i32", "print_f32",
-    "canvas_init", "canvas_clear", "canvas_fill_rect", "canvas_fill_circle", "canvas_fill_text",
-    "gpu_clear", "gpu_draw_triangle",
-    "sin_f32", "cos_f32", "tan_f32", "abs_f32", "floor_f32", "ceil_f32", "min_f32", "max_f32",
-    "rand_f32", "now_f32", "key_down", "mouse_x", "mouse_y", "mouse_down",
-    "scene3d_init", "camera3d_perspective", "mesh3d_box", "mesh3d_set_pose", "mesh3d_rotate",
-    "scene3d_clear", "scene3d_draw",
-    "str_len", "str_eq", "clamp_f32", "lerp_f32", "pow_f32", "sign_f32", "fmod_f32",
-    "smoothstep_f32", "deg_to_rad_f32", "rad_to_deg_f32", "dist2_f32", "pi_f32",
-    "abs_i32", "min_i32", "max_i32", "clamp_i32", "len2_f32", "dot2_f32",
-    "canvas_draw_line", "canvas_stroke_rect", "asset_load_str", "sprite_draw", "mesh_load_obj",
-    "scene3d_create_node", "scene3d_set_parent", "camera3d_look_at", "camera3d_orbit",
-    "mesh3d_custom", "material3d_color", "mesh3d_set_material",
-    "aabb_overlap", "aabb_resolve_x", "audio_load", "audio_play",
-    "world_create", "entity_create", "entity_destroy", "entity_set_tag", "entity_find_by_tag",
-    "transform2d_set", "transform3d_set", "sprite_set", "mesh3d_attach", "world_step",
-    "scene_load", "camera2d_set", "tilemap_load", "tilemap_attach", "world_draw",
-    "material3d_texture", "light3d_directional", "light3d_point", "mesh_load_gltf",
-    "aabb_resolve_y", "audio_play_loop", "audio_set_volume", "gamepad_axis", "gamepad_button",
-    "collision_count", "collision_entity_a", "collision_entity_b",
-    "rigidbody2d_set_vel", "rigidbody2d_get_grounded", "collider2d_set", "camera2d_follow",
-    "prefab_spawn", "world_draw3d", "scene3d_set_ambient", "scene3d_set_fog",
-    "audio_stop", "audio_set_bus_volume", "collision_is_trigger",
-    "rigidbody3d_set_vel", "rigidbody3d_get_grounded", "collider3d_set",
-    "transform3d_sync_from_2d", "anim_play", "anim_stop",
+    "sqrt_f32",
+    "webgpu_stub",
+    "print_str",
+    "print_i32",
+    "print_f32",
+    "canvas_init",
+    "canvas_clear",
+    "canvas_fill_rect",
+    "canvas_fill_circle",
+    "canvas_fill_text",
+    "gpu_clear",
+    "gpu_draw_triangle",
+    "sin_f32",
+    "cos_f32",
+    "tan_f32",
+    "abs_f32",
+    "floor_f32",
+    "ceil_f32",
+    "min_f32",
+    "max_f32",
+    "rand_f32",
+    "now_f32",
+    "key_down",
+    "mouse_x",
+    "mouse_y",
+    "mouse_down",
+    "scene3d_init",
+    "camera3d_perspective",
+    "mesh3d_box",
+    "mesh3d_set_pose",
+    "mesh3d_rotate",
+    "scene3d_clear",
+    "scene3d_draw",
+    "str_len",
+    "str_eq",
+    "clamp_f32",
+    "lerp_f32",
+    "pow_f32",
+    "sign_f32",
+    "fmod_f32",
+    "smoothstep_f32",
+    "deg_to_rad_f32",
+    "rad_to_deg_f32",
+    "dist2_f32",
+    "pi_f32",
+    "abs_i32",
+    "min_i32",
+    "max_i32",
+    "clamp_i32",
+    "len2_f32",
+    "dot2_f32",
+    "canvas_draw_line",
+    "canvas_stroke_rect",
+    "asset_load_str",
+    "sprite_draw",
+    "mesh_load_obj",
+    "scene3d_create_node",
+    "scene3d_set_parent",
+    "camera3d_look_at",
+    "camera3d_orbit",
+    "mesh3d_custom",
+    "material3d_color",
+    "mesh3d_set_material",
+    "aabb_overlap",
+    "aabb_resolve_x",
+    "audio_load",
+    "audio_play",
+    "world_create",
+    "entity_create",
+    "entity_destroy",
+    "entity_set_tag",
+    "entity_find_by_tag",
+    "transform2d_set",
+    "transform3d_set",
+    "sprite_set",
+    "mesh3d_attach",
+    "world_step",
+    "scene_load",
+    "camera2d_set",
+    "tilemap_load",
+    "tilemap_attach",
+    "world_draw",
+    "material3d_texture",
+    "light3d_directional",
+    "light3d_point",
+    "mesh_load_gltf",
+    "aabb_resolve_y",
+    "audio_play_loop",
+    "audio_set_volume",
+    "gamepad_axis",
+    "gamepad_button",
+    "collision_count",
+    "collision_entity_a",
+    "collision_entity_b",
+    "rigidbody2d_set_vel",
+    "rigidbody2d_get_grounded",
+    "collider2d_set",
+    "camera2d_follow",
+    "prefab_spawn",
+    "world_draw3d",
+    "scene3d_set_ambient",
+    "scene3d_set_fog",
+    "audio_stop",
+    "audio_set_bus_volume",
+    "collision_is_trigger",
+    "rigidbody3d_set_vel",
+    "rigidbody3d_get_grounded",
+    "collider3d_set",
+    "transform3d_sync_from_2d",
+    "anim_play",
+    "anim_stop",
 ];
 
 fn extern_key(x: &HirExtern) -> String {
@@ -278,7 +371,9 @@ fn emit_wasm_inner(hir: &HirModule) -> Vec<u8> {
 
     let mut add_fn = |params: &[ValType], results: &[ValType]| -> u32 {
         let idx = types.len();
-        types.ty().function(params.iter().copied(), results.iter().copied());
+        types
+            .ty()
+            .function(params.iter().copied(), results.iter().copied());
         idx
     };
 
@@ -298,15 +393,16 @@ fn emit_wasm_inner(hir: &HirModule) -> Vec<u8> {
         &[ValType::F32, ValType::F32, ValType::F32, ValType::F32],
         &[ValType::I32],
     );
-    let t_3f_i32 = add_fn(
-        &[ValType::F32, ValType::F32, ValType::F32],
-        &[ValType::I32],
-    );
+    let t_3f_i32 = add_fn(&[ValType::F32, ValType::F32, ValType::F32], &[ValType::I32]);
     let t_i_6f = add_fn(
         &[
             ValType::I32,
-            ValType::F32, ValType::F32, ValType::F32,
-            ValType::F32, ValType::F32, ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
         ],
         &[],
     );
@@ -317,39 +413,46 @@ fn emit_wasm_inner(hir: &HirModule) -> Vec<u8> {
     let t_2i_void = add_fn(&[ValType::I32, ValType::I32], &[]);
     let t_8f = add_fn(
         &[
-            ValType::F32, ValType::F32, ValType::F32, ValType::F32,
-            ValType::F32, ValType::F32, ValType::F32, ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
         ],
         &[],
     );
     let t_7f = add_fn(
         &[
-            ValType::F32, ValType::F32, ValType::F32, ValType::F32,
-            ValType::F32, ValType::F32, ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
         ],
         &[],
     );
     let t_text = add_fn(
         &[
-            ValType::I32, ValType::F32, ValType::F32, ValType::F32,
-            ValType::F32, ValType::F32, ValType::F32,
+            ValType::I32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
         ],
         &[],
     );
 
-    let t_3f_f32 = add_fn(
-        &[ValType::F32, ValType::F32, ValType::F32],
-        &[ValType::F32],
-    );
+    let t_3f_f32 = add_fn(&[ValType::F32, ValType::F32, ValType::F32], &[ValType::F32]);
     let t_2i_i32 = add_fn(&[ValType::I32, ValType::I32], &[ValType::I32]);
-    let t_2i_f32 = add_fn(
-        &[ValType::I32, ValType::I32, ValType::F32],
-        &[ValType::F32],
-    );
-    let t_3i_i32 = add_fn(
-        &[ValType::I32, ValType::I32, ValType::I32],
-        &[ValType::I32],
-    );
+    let t_2i_f32 = add_fn(&[ValType::I32, ValType::I32, ValType::F32], &[ValType::F32]);
+    let t_3i_i32 = add_fn(&[ValType::I32, ValType::I32, ValType::I32], &[ValType::I32]);
     let t_4i_i32 = add_fn(
         &[ValType::I32, ValType::I32, ValType::I32, ValType::I32],
         &[ValType::I32],
@@ -361,8 +464,15 @@ fn emit_wasm_inner(hir: &HirModule) -> Vec<u8> {
     );
     let t_9f = add_fn(
         &[
-            ValType::F32, ValType::F32, ValType::F32, ValType::F32, ValType::F32,
-            ValType::F32, ValType::F32, ValType::F32, ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
+            ValType::F32,
         ],
         &[],
     );
@@ -433,10 +543,7 @@ fn emit_wasm_inner(hir: &HirModule) -> Vec<u8> {
     let t_2i_f32_ret = add_fn(&[ValType::I32, ValType::I32], &[ValType::F32]);
     let t_i_2f_void = add_fn(&[ValType::I32, ValType::F32, ValType::F32], &[]);
     let t_2i_f_void = add_fn(&[ValType::I32, ValType::I32, ValType::F32], &[]);
-    let t_i_str_2f_i32 = add_fn(
-        &[ValType::I32, ValType::F32, ValType::F32],
-        &[ValType::I32],
-    );
+    let t_i_str_2f_i32 = add_fn(&[ValType::I32, ValType::F32, ValType::F32], &[ValType::I32]);
     let t_collider_set = add_fn(
         &[
             ValType::I32,
@@ -680,7 +787,9 @@ fn val_type(ty: &Type) -> ValType {
         Type::Builtin(Builtin::F32) => ValType::F32,
         Type::Builtin(Builtin::F64) => ValType::F64,
         Type::Builtin(Builtin::Void) => ValType::I32,
-        Type::Struct(_) | Type::Ref { .. } | Type::Array { .. } | Type::TypeParam(_) => ValType::I32,
+        Type::Struct(_) | Type::Ref { .. } | Type::Array { .. } | Type::TypeParam(_) => {
+            ValType::I32
+        }
     }
 }
 
@@ -889,13 +998,15 @@ impl<'a> EmitCtx<'a> {
         f.instruction(&Instruction::I32Load(MemArg {
             offset: 0,
             align: 2,
-            memory_index: 0,
+            target: MemArgTarget::Memory(0),
+            ordering: None,
         }));
         f.instruction(&Instruction::LocalGet(self.scratch2));
         f.instruction(&Instruction::I32Load(MemArg {
             offset: 0,
             align: 2,
-            memory_index: 0,
+            target: MemArgTarget::Memory(0),
+            ordering: None,
         }));
         f.instruction(&Instruction::I32Add);
         f.instruction(&Instruction::LocalTee(self.scratch5));
@@ -909,20 +1020,23 @@ impl<'a> EmitCtx<'a> {
         f.instruction(&Instruction::I32Load(MemArg {
             offset: 0,
             align: 2,
-            memory_index: 0,
+            target: MemArgTarget::Memory(0),
+            ordering: None,
         }));
         f.instruction(&Instruction::LocalGet(self.scratch2));
         f.instruction(&Instruction::I32Load(MemArg {
             offset: 0,
             align: 2,
-            memory_index: 0,
+            target: MemArgTarget::Memory(0),
+            ordering: None,
         }));
         f.instruction(&Instruction::I32Add);
         f.instruction(&Instruction::LocalGet(self.scratch));
         f.instruction(&Instruction::I32Store(MemArg {
             offset: 0,
             align: 2,
-            memory_index: 0,
+            target: MemArgTarget::Memory(0),
+            ordering: None,
         }));
         // copy left bytes
         f.instruction(&Instruction::LocalGet(self.scratch));
@@ -935,7 +1049,8 @@ impl<'a> EmitCtx<'a> {
         f.instruction(&Instruction::I32Load(MemArg {
             offset: 0,
             align: 2,
-            memory_index: 0,
+            target: MemArgTarget::Memory(0),
+            ordering: None,
         }));
         f.instruction(&Instruction::MemoryCopy {
             dst_mem: 0,
@@ -946,7 +1061,8 @@ impl<'a> EmitCtx<'a> {
         f.instruction(&Instruction::I32Load(MemArg {
             offset: 0,
             align: 2,
-            memory_index: 0,
+            target: MemArgTarget::Memory(0),
+            ordering: None,
         }));
         f.instruction(&Instruction::LocalGet(self.scratch));
         f.instruction(&Instruction::I32Const(4));
@@ -959,7 +1075,8 @@ impl<'a> EmitCtx<'a> {
         f.instruction(&Instruction::I32Load(MemArg {
             offset: 0,
             align: 2,
-            memory_index: 0,
+            target: MemArgTarget::Memory(0),
+            ordering: None,
         }));
         f.instruction(&Instruction::MemoryCopy {
             dst_mem: 0,
@@ -968,13 +1085,7 @@ impl<'a> EmitCtx<'a> {
         f.instruction(&Instruction::LocalGet(self.scratch));
     }
 
-    fn emit_str_substr(
-        &mut self,
-        f: &mut Function,
-        src: &HirExpr,
-        start: &HirExpr,
-        len: &HirExpr,
-    ) {
+    fn emit_str_substr(&mut self, f: &mut Function, src: &HirExpr, start: &HirExpr, len: &HirExpr) {
         // scratch2=src, scratch3=start, scratch=sublen, scratch4=result, scratch5=temps
         self.emit_expr(f, src);
         f.instruction(&Instruction::LocalSet(self.scratch2));
@@ -989,7 +1100,8 @@ impl<'a> EmitCtx<'a> {
         f.instruction(&Instruction::I32Load(MemArg {
             offset: 0,
             align: 2,
-            memory_index: 0,
+            target: MemArgTarget::Memory(0),
+            ordering: None,
         }));
         f.instruction(&Instruction::LocalSet(self.scratch4)); // src_len
 
@@ -1036,7 +1148,8 @@ impl<'a> EmitCtx<'a> {
         f.instruction(&Instruction::I32Store(MemArg {
             offset: 0,
             align: 2,
-            memory_index: 0,
+            target: MemArgTarget::Memory(0),
+            ordering: None,
         }));
         f.instruction(&Instruction::LocalGet(self.scratch4));
         f.instruction(&Instruction::I32Const(4));
@@ -1062,11 +1175,16 @@ impl<'a> EmitCtx<'a> {
 
     fn emit_stmt(&mut self, f: &mut Function, stmt: &HirStmt) {
         match stmt {
-            HirStmt::Let { local, init, .. } | HirStmt::AssignLocal { local, value: init, .. } => {
+            HirStmt::Let { local, init, .. }
+            | HirStmt::AssignLocal {
+                local, value: init, ..
+            } => {
                 self.emit_expr(f, init);
                 f.instruction(&Instruction::LocalSet(self.local(*local)));
             }
-            HirStmt::AssignStatic { stat, ty, value, .. } => {
+            HirStmt::AssignStatic {
+                stat, ty, value, ..
+            } => {
                 self.emit_static_addr(f, self.static_info(*stat).offset);
                 self.emit_expr(f, value);
                 self.emit_store(f, ty);
@@ -1246,10 +1364,7 @@ impl<'a> EmitCtx<'a> {
                 ));
             }
             HirExpr::Field {
-                base,
-                offset,
-                ty,
-                ..
+                base, offset, ty, ..
             } => {
                 self.emit_expr(f, base);
                 if *offset != 0 {
@@ -1454,7 +1569,8 @@ impl<'a> EmitCtx<'a> {
                 f.instruction(&Instruction::I32Store(MemArg {
                     offset: 0,
                     align: 2,
-                    memory_index: 0,
+                    target: MemArgTarget::Memory(0),
+                    ordering: None,
                 }));
                 for (i, b) in bytes.iter().enumerate() {
                     f.instruction(&Instruction::LocalGet(self.scratch));
@@ -1462,7 +1578,8 @@ impl<'a> EmitCtx<'a> {
                     f.instruction(&Instruction::I32Store8(MemArg {
                         offset: 4 + i as u64,
                         align: 0,
-                        memory_index: 0,
+                        target: MemArgTarget::Memory(0),
+                        ordering: None,
                     }));
                 }
                 f.instruction(&Instruction::LocalGet(self.scratch));
@@ -1492,7 +1609,14 @@ impl<'a> EmitCtx<'a> {
                 self.call_builtin(f, 6);
             }
             HirExpr::CanvasFillRect {
-                x, y, w, h, r, g, b, a,
+                x,
+                y,
+                w,
+                h,
+                r,
+                g,
+                b,
+                a,
             } => {
                 for e in [x, y, w, h, r, g, b, a] {
                     as_f32_expr(f, e, self);
@@ -1724,7 +1848,11 @@ impl<'a> EmitCtx<'a> {
                 self.emit_expr(f, b);
                 self.call_builtin(f, 63);
             }
-            HirExpr::AabbResolveX { moving, other, vel_x } => {
+            HirExpr::AabbResolveX {
+                moving,
+                other,
+                vel_x,
+            } => {
                 self.emit_expr(f, moving);
                 self.emit_expr(f, other);
                 as_f32_expr(f, vel_x, self);
@@ -1833,7 +1961,14 @@ impl<'a> EmitCtx<'a> {
                 self.emit_expr(f, asset);
                 self.call_builtin(f, 82);
             }
-            HirExpr::Light3dDirectional { dx, dy, dz, r, g, b } => {
+            HirExpr::Light3dDirectional {
+                dx,
+                dy,
+                dz,
+                r,
+                g,
+                b,
+            } => {
                 for e in [dx, dy, dz, r, g, b] {
                     as_f32_expr(f, e, self);
                 }
@@ -1966,7 +2101,11 @@ impl<'a> EmitCtx<'a> {
                 self.emit_expr(f, id);
                 self.call_builtin(f, 108);
             }
-            HirExpr::Camera2dFollow { cam, target, smooth } => {
+            HirExpr::Camera2dFollow {
+                cam,
+                target,
+                smooth,
+            } => {
                 self.emit_expr(f, cam);
                 self.emit_expr(f, target);
                 as_f32_expr(f, smooth, self);
@@ -2081,7 +2220,8 @@ impl<'a> EmitCtx<'a> {
                 4 => 2,
                 _ => 0,
             },
-            memory_index: 0,
+            target: MemArgTarget::Memory(0),
+            ordering: None,
         };
         match ty {
             Type::Builtin(Builtin::F32) => {
@@ -2107,7 +2247,8 @@ impl<'a> EmitCtx<'a> {
                 4 => 2,
                 _ => 0,
             },
-            memory_index: 0,
+            target: MemArgTarget::Memory(0),
+            ordering: None,
         };
         match ty {
             Type::Builtin(Builtin::F32) => {
@@ -2180,21 +2321,28 @@ fn expr_ty(expr: &HirExpr) -> Type {
         | HirExpr::PrefabSpawn { .. }
         | HirExpr::AnimPlay { .. } => Type::Builtin(Builtin::I32),
         HirExpr::AabbOverlap { .. } => Type::Builtin(Builtin::Bool),
-        HirExpr::AabbResolveX { .. } | HirExpr::AabbResolveY { .. } | HirExpr::GamepadAxis { .. } => {
-            Type::Builtin(Builtin::F32)
-        }
+        HirExpr::AabbResolveX { .. }
+        | HirExpr::AabbResolveY { .. }
+        | HirExpr::GamepadAxis { .. } => Type::Builtin(Builtin::F32),
         HirExpr::StrLit(_) => Type::Builtin(Builtin::Str),
         HirExpr::StrConcat { .. } | HirExpr::StrSubstr { .. } => Type::Builtin(Builtin::Str),
         HirExpr::StrEq { .. } => Type::Builtin(Builtin::Bool),
-        HirExpr::Clamp { .. } | HirExpr::Lerp { .. } | HirExpr::Pow { .. } | HirExpr::Fmod { .. }
-        | HirExpr::Smoothstep { .. } | HirExpr::DegToRad { .. } | HirExpr::RadToDeg { .. }
-        | HirExpr::Dist2 { .. } | HirExpr::Len2 { .. } | HirExpr::Dot2 { .. } | HirExpr::Pi => {
-            Type::Builtin(Builtin::F32)
-        }
+        HirExpr::Clamp { .. }
+        | HirExpr::Lerp { .. }
+        | HirExpr::Pow { .. }
+        | HirExpr::Fmod { .. }
+        | HirExpr::Smoothstep { .. }
+        | HirExpr::DegToRad { .. }
+        | HirExpr::RadToDeg { .. }
+        | HirExpr::Dist2 { .. }
+        | HirExpr::Len2 { .. }
+        | HirExpr::Dot2 { .. }
+        | HirExpr::Pi => Type::Builtin(Builtin::F32),
         HirExpr::Sign(_) => Type::Builtin(Builtin::F32),
-        HirExpr::AbsI32(_) | HirExpr::IMin { .. } | HirExpr::IMax { .. } | HirExpr::IClamp { .. } => {
-            Type::Builtin(Builtin::I32)
-        }
+        HirExpr::AbsI32(_)
+        | HirExpr::IMin { .. }
+        | HirExpr::IMax { .. }
+        | HirExpr::IClamp { .. } => Type::Builtin(Builtin::I32),
         _ => Type::Builtin(Builtin::Void),
     }
 }
@@ -2402,13 +2550,28 @@ fn main() -> i32:
         )
         .unwrap();
         let modules = vec![
-            ProgramModule { name: "host".into(), file: None, module: host },
-            ProgramModule { name: "util".into(), file: None, module: util },
-            ProgramModule { name: "main".into(), file: None, module: main },
+            ProgramModule {
+                name: "host".into(),
+                file: None,
+                module: host,
+            },
+            ProgramModule {
+                name: "util".into(),
+                file: None,
+                module: util,
+            },
+            ProgramModule {
+                name: "main".into(),
+                file: None,
+                module: main,
+            },
         ];
         let program = check_program_ok(&modules, "main").unwrap();
         let wasm = emit_wasm_program(&program);
-        assert_eq!(imports_of(&wasm), vec![("host".to_string(), "ping".to_string())]);
+        assert_eq!(
+            imports_of(&wasm),
+            vec![("host".to_string(), "ping".to_string())]
+        );
     }
 
     #[test]
