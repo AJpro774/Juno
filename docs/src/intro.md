@@ -78,5 +78,6 @@ juni build
 ### Desktop
 
 ```bash
+cd ide && npm run build:wasm
 cd desktop && npm install && npm run dev
 ```

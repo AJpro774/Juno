@@ -16,7 +16,7 @@
       "id": "SUMMARY.md#1",
       "title": "Language",
       "path": "SUMMARY.md",
-      "text": "# Language\n\n- [Syntax](language/syntax.md)\n- [Types](language/types.md)\n- [Generics](language/generics.md)\n- [Memory](language/memory.md)\n- [Module state](language/state.md)\n- [Modules and imports](language/modules.md)\n- [Host imports: `extern`](language/extern.md)\n- [Standard library](language/stdlib.md)\n- [Control flow](language/control-flow.md)",
+      "text": "# Language\n\n- [Syntax](language/syntax.md)\n- [Types](language/types.md)\n- [Generics](language/generics.md)\n- [Memory](language/memory.md)\n- [Module state](language/state.md)\n- [Modules and imports](language/modules.md)\n- [Host imports: `extern`](language/extern.md)\n- [Physics helpers](language/physics.md)\n- [Standard library](language/stdlib.md)\n- [Control flow](language/control-flow.md)",
       "keywords": [
         "language",
         "syntax",
@@ -29,6 +29,8 @@
         "imports",
         "host",
         "extern",
+        "physics",
+        "helpers",
         "standard",
         "library",
         "stdlib",
@@ -437,7 +439,7 @@
       "id": "intro.md#0",
       "title": "Introduction",
       "path": "intro.md",
-      "text": "# Introduction\n\n**Juni** is a systems language with Python-like ergonomics and C++-level control. It compiles to **WebAssembly**, with Canvas2D, a small WebGPU 3D API, frame loops, and input for games and simulations.\n\n**v12.0** ships WASM/export provenance (`juni.notice`), Android APK release pipeline, Kuni nested app, and IDE promo/switcher polish. Licensing is Apache-2.0 with a free-for-everyone EULA (no royalties).\n\n**v11.0** hardens the memory model: runtime bounds traps for dynamic `T[N]` indexes and `str_substr`, named borrow diagnostics, and `array_len`.\n\n**v10.0** expands the language and engine: **borrow checking**, categorical **Code Search**, AABB **3D physics** (plus hybrid 2D-phys → 3D-render), `on_trigger_exit`, **Anim** editor, deeper optional AI, flat repo layout, and opti",
+      "text": "# Introduction\n\n**Juni** is a systems language with Python-like ergonomics and C++-level control. It compiles to **WebAssembly**, with Canvas2D, a small WebGPU 3D API, frame loops, and input for games and simulations.\n\n**v13.0** adds `extern \"module\":` host imports, pruned import tables, an allocator operand-stack fix, and `juni_driver::compile_single_with_prelude` for native engine embedding (Kerabit 3.0), plus runtime `extraImports`.\n\n**v12.0** ships WASM/export provenance (`juni.notice`), Android APK release pipeline, Kuni nested app, and IDE promo/switcher polish. Licensing is Apache-2.0 with a free-for-everyone EULA (no royalties).\n\n**v11.0** hardens the memory model: runtime bounds traps for dynamic `T[N]` indexes and `str_substr`, named borrow diagnostics, and `array_len`.\n\n**v10.0*",
       "keywords": [
         "introduction",
         "juni",
@@ -459,10 +461,10 @@
         "input",
         "games",
         "simulations",
-        "ships",
-        "wasm",
-        "export",
-        "provenance"
+        "adds",
+        "extern",
+        "module",
+        "host"
       ]
     },
     {
@@ -1005,7 +1007,7 @@
       "id": "projects/cloudflare.md#0",
       "title": "Deploy to Cloudflare Workers",
       "path": "projects/cloudflare.md",
-      "text": "# Deploy to Cloudflare Workers\n\nHost the **Juni IDE** as a static SPA on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) (git-connected **Workers Builds**). Root [`wrangler.toml`](../../wrangler.toml) points assets at `ide/dist` with SPA `not_found_handling`.\n\n## Dashboard build settings\n\nWorker name: **`juno`** (or match `name` in `wrangler.toml`).\n\n| Setting | Value |\n|--------|--------|\n| Root directory | `/` (repo root) |\n| Build command | `(cp -f sitemap.xml ide/public/sitemap.xml \\|\\| true) && cd ide && npm install && npm run build` |\n| Deploy command | `npx wrangler deploy` |\n| Preview deploy | `npx wrangler versions upload` (default is fine) |\n\n**Do not** use `wrangler pages deploy` or `npm run build:wasm` on Cloudflare CI — `wasm-pack` is not install",
+      "text": "# Deploy to Cloudflare Workers\n\nHost the **Juni IDE** as a static SPA on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) (git-connected **Workers Builds**). Root [`wrangler.toml`](../../../wrangler.toml) points assets at `ide/dist` with SPA `not_found_handling`.\n\n## Dashboard build settings\n\nWorker name: **`juno`** (or match `name` in `wrangler.toml`).\n\n| Setting | Value |\n|--------|--------|\n| Root directory | `/` (repo root) |\n| Build command | `(cp -f sitemap.xml ide/public/sitemap.xml \\|\\| true) && cd ide && npm install && npm run build` |\n| Deploy command | `npx wrangler deploy` |\n| Preview deploy | `npx wrangler versions upload` (default is fine) |\n\n**Do not** use `wrangler pages deploy` or `npm run build:wasm` on Cloudflare CI — `wasm-pack` is not inst",
       "keywords": [
         "deploy",
         "cloudflare",
@@ -1055,7 +1057,7 @@
       "id": "projects/cloudflare.md#2",
       "title": "first time: npx wrangler login",
       "path": "projects/cloudflare.md",
-      "text": "# first time: npx wrangler login\n```\n\n## SPA / download hub\n\nSPA fallback is set in `wrangler.toml` via `assets.not_found_handling = \"single-page-application\"`.  \n[`ide/public/_redirects`](../../ide/public/_redirects) only handles `/download` (do **not** add a `/* → /index.html` rule — Workers rejects it as an infinite loop).\n\n## Alongside Netlify\n\nNetlify can stay on `*.netlify.app`; point your custom domain at Cloudflare when ready. Both can build from the same `main` push.",
+      "text": "# first time: npx wrangler login\n```\n\n## SPA / download hub\n\nSPA fallback is set in `wrangler.toml` via `assets.not_found_handling = \"single-page-application\"`.  \n[`ide/public/_redirects`](../../../ide/public/_redirects) only handles `/download` (do **not** add a `/* → /index.html` rule — Workers rejects it as an infinite loop).\n\n## Alongside Netlify\n\nNetlify can stay on `*.netlify.app`; point your custom domain at Cloudflare when ready. Both can build from the same `main` push.",
       "keywords": [
         "first",
         "time",
@@ -1234,7 +1236,7 @@
       "id": "projects/licensing.md#0",
       "title": "Licensing",
       "path": "projects/licensing.md",
-      "text": "# Licensing\n\nJuni / Juno uses the **Apache License 2.0** for source and builds, plus an EULA for distributed IDE/apps.\n\n| What | Terms |\n|------|--------|\n| **Source code** and official builds | [LICENSE](../../LICENSE) (Apache-2.0) |\n| **Distributed IDE / apps** | [EULA](../../EULA.md) **and** [LICENSE](../../LICENSE) |\n\n### Free for everyone — no royalties\n\n| Who | Cost |\n|-----|------|\n| Personal / hobby / education | Free |\n| Indie and commercial companies of any size | Free |\n| Shipping games / projects made with Juni | Free — **no royalties**, no revenue share |\n\nYou keep ownership of your content. You may ship your games with the normal export runtime; keep Required Notice / attribution lines where they appear (Apache NOTICE rules).\n\n### Provenance (automatic)\n\nJuni permanently pack",
+      "text": "# Licensing\n\nJuni / Juno uses the **Apache License 2.0** for source and builds, plus an EULA for distributed IDE/apps.\n\n| What | Terms |\n|------|--------|\n| **Source code** and official builds | [LICENSE](../../../LICENSE) (Apache-2.0) |\n| **Distributed IDE / apps** | [EULA](../../../EULA.md) **and** [LICENSE](../../../LICENSE) |\n\n### Free for everyone — no royalties\n\n| Who | Cost |\n|-----|------|\n| Personal / hobby / education | Free |\n| Indie and commercial companies of any size | Free |\n| Shipping games / projects made with Juni | Free — **no royalties**, no revenue share |\n\nYou keep ownership of your content. You may ship your games with the normal export runtime; keep Required Notice / attribution lines where they appear (Apache NOTICE rules).\n\n### Provenance (automatic)\n\nJuni permane",
       "keywords": [
         "licensing",
         "juni",
@@ -1266,7 +1268,7 @@
       "id": "projects/netlify.md#0",
       "title": "Deploy to Netlify",
       "path": "projects/netlify.md",
-      "text": "# Deploy to Netlify\n\nHost the **Juni IDE** (or a game export) as a static site on [Netlify](https://www.netlify.com/).\n\n## IDE (recommended)\n\nThe repo root [`netlify.toml`](../../netlify.toml) builds the flat IDE (Netlify mirror; latest host is [junoengine.vercel.app](https://junoengine.vercel.app/)):\n\n| Setting | Value |\n|---------|--------|\n| Base directory | *(empty)* |\n| Build command | `cd ide && npm install && npm run build` (see `netlify.toml`) |\n| Publish directory | `ide/dist` |\n| Asset base path | `/` (default Vite base) |\n\nRequires root `ide/package.json` (the standard clone layout).\n\n### Connect the repo\n\n1. New site → Import from Git → this repository\n2. Netlify reads `netlify.toml` automatically\n3. Deploy\n\nOr CLI from a full local clone:\n\n```bash",
+      "text": "# Deploy to Netlify\n\nHost the **Juni IDE** (or a game export) as a static site on [Netlify](https://www.netlify.com/).\n\n## IDE (recommended)\n\nThe repo root [`netlify.toml`](../../../netlify.toml) builds the flat IDE (Netlify mirror; latest host is [junoengine.vercel.app](https://junoengine.vercel.app/)):\n\n| Setting | Value |\n|---------|--------|\n| Base directory | *(empty)* |\n| Build command | `(cp -f sitemap.xml ide/public/sitemap.xml \\|\\| true) && cd ide && npm install && npm run build` (see `netlify.toml`) |\n| Publish directory | `ide/dist` |\n| Asset base path | `/` (default Vite base) |\n\nRequires root `ide/package.json` (the standard clone layout).\n\n### Connect the repo\n\n1. New site → Import from Git → this repository\n2. Netlify reads `netlify.toml` automatically\n3. Deploy\n\nOr CLI from",
       "keywords": [
         "deploy",
         "netlify",
@@ -1330,7 +1332,7 @@
       "id": "projects/netlify.md#2",
       "title": "commit ide/public/pkg, then push",
       "path": "projects/netlify.md",
-      "text": "# commit ide/public/pkg, then push\n```\n\nGitHub Pages CI still runs `build:wasm` on every deploy — see [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml).\n\n### SPA redirects\n\n`netlify.toml` includes a `/* → /index.html` rewrite so refreshes on deep paths still serve the IDE shell. If you add a root `sitemap.xml`, the build copies it into `ide/public` so `/sitemap.xml` is a real static file (not swallowed by the SPA rewrite).\n\n---\n\n## Game export on Netlify\n\n1. In the IDE, open a `juni.toml` project → **Export Web** (downloads a self-contained `*-web.zip` with `runtime/` included), **or** run `juni export-web` (writes `dist/web/` with runtime copied).\n2. Unzip if needed. Create a Netlify site with **publish directory** = that folder (no build command), **or** drag-and-drop th",
+      "text": "# commit ide/public/pkg, then push\n```\n\nGitHub Pages CI still runs `build:wasm` on every deploy — see [`.github/workflows/pages.yml`](../../../.github/workflows/pages.yml).\n\n### SPA redirects\n\n`netlify.toml` includes a `/* → /index.html` rewrite so refreshes on deep paths still serve the IDE shell. If you add a root `sitemap.xml`, the build copies it into `ide/public` so `/sitemap.xml` is a real static file (not swallowed by the SPA rewrite).\n\n---\n\n## Game export on Netlify\n\n1. In the IDE, open a `juni.toml` project → **Export Web** (downloads a self-contained `*-web.zip` with `runtime/` included), **or** run `juni export-web` (writes `dist/web/` with runtime copied).\n2. Unzip if needed. Create a Netlify site with **publish directory** = that folder (no build command), **or** drag-and-drop",
       "keywords": [
         "commit",
         "public",
@@ -1470,7 +1472,7 @@
       "id": "tutorials/platformer.md#0",
       "title": "Build a 2D platformer",
       "path": "tutorials/platformer.md",
-      "text": "# Build a 2D platformer\n\nWalk through a small Juni platformer: scene, player, movement, gravity, camera, and a goal. The finished shape matches [`examples/projects/platformer`](../../examples/projects/platformer).\n\nOpen the [Juni IDE](https://junoengine.vercel.app/) (Chrome works best) or follow along in the desktop app.\n\nRelated: [Making a level](../engine/level.md), [`.jscene` scenes](../engine/jscene.md), [Entity scripts](../engine/scripts.md), [Visual editor](../engine/editor.md), [Physics](../projects/physics.md). For screenshot lessons in the IDE, see [Visual tutorials](../projects/tutorials.md).\n\n## What you will build\n\n- A `.jscene` with camera, ground, player, platform, and goal\n- `main` that loads the scene, wires tags, and sets a sprite\n- `frame` that reads input, applies veloci",
+      "text": "# Build a 2D platformer\n\nWalk through a small Juni platformer: scene, player, movement, gravity, camera, and a goal. The finished shape matches [`examples/projects/platformer`](../../../examples/projects/platformer).\n\nOpen the [Juni IDE](https://junoengine.vercel.app/) (Chrome works best) or follow along in the desktop app.\n\nRelated: [Making a level](../engine/level.md), [`.jscene` scenes](../engine/jscene.md), [Entity scripts](../engine/scripts.md), [Visual editor](../engine/editor.md), [Physics](../projects/physics.md). For screenshot lessons in the IDE, see [Visual tutorials](../projects/tutorials.md).\n\n## What you will build\n\n- A `.jscene` with camera, ground, player, platform, and goal\n- `main` that loads the scene, wires tags, and sets a sprite\n- `frame` that reads input, applies vel",
       "keywords": [
         "build",
         "platformer",

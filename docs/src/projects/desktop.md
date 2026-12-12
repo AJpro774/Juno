@@ -118,9 +118,9 @@ Push or re-run a `v*` tag (or `workflow_dispatch`) so draft release assets are r
 
 The site at **`/download/`** (same IDE fonts/tokens) detects OS/arch and links to GitHub Releases asset placeholders (`/releases/latest` until a tag publishes matching files).
 
-## Android = PWA (no APK in v9)
+## Android (APK + PWA)
 
-Install the **web IDE** as an app:
+Since **v12**, GitHub Releases can include an **Android APK** (Bubblewrap TWA; see `.github/workflows/release-android.yml`). You can also install the **web IDE** as a PWA:
 
 1. Open the IDE in Chrome (Android) or Safari (iOS).
 2. **Add to Home Screen** / **Install app**.

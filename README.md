@@ -45,7 +45,7 @@ Open http://localhost:5173 — **Run** (⌘/Ctrl+Enter) compiles and executes; s
 ```bash
 cd examples/projects/hello_modules
 cargo run -p juni-cli -- build
-node ../../runtime/host.js hello_modules.wasm
+node ../../../runtime/host.js hello_modules.wasm
 ```
 
 Check all samples:
@@ -90,7 +90,7 @@ cd desktop && npm install && npm run dev
 ```bash
 git remote add origin https://github.com/AJpro774/Juno.git
 git push -u origin main
-git push origin v6.0.0
+git push origin v13.0.0
 ```
 
 ### Optional: GitHub Pages (legacy)

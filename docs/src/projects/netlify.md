@@ -9,7 +9,7 @@ The repo root [`netlify.toml`](../../../netlify.toml) builds the flat IDE (Netli
 | Setting | Value |
 |---------|--------|
 | Base directory | *(empty)* |
-| Build command | `cd ide && npm install && npm run build` (see `netlify.toml`) |
+| Build command | `(cp -f sitemap.xml ide/public/sitemap.xml \|\| true) && cd ide && npm install && npm run build` (see `netlify.toml`) |
 | Publish directory | `ide/dist` |
 | Asset base path | `/` (default Vite base) |
 
