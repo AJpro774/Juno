@@ -45,7 +45,7 @@ Bundle targets (see `tauri.conf.json`): **dmg** / **app** (macOS), **nsis** / **
 
 ## Multi-arch CI / GitHub Releases
 
-Workflow: [`.github/workflows/release-desktop.yml`](../../.github/workflows/release-desktop.yml).
+Workflow: [`.github/workflows/release-desktop.yml`](../../../.github/workflows/release-desktop.yml).
 
 | Host | Arch |
 |------|------|
@@ -118,15 +118,15 @@ Push or re-run a `v*` tag (or `workflow_dispatch`) so draft release assets are r
 
 The site at **`/download/`** (same IDE fonts/tokens) detects OS/arch and links to GitHub Releases asset placeholders (`/releases/latest` until a tag publishes matching files).
 
-## Android = PWA (no APK in v9)
+## Android (APK + PWA)
 
-Install the **web IDE** as an app:
+Since **v12**, GitHub Releases can include an **Android APK** (Bubblewrap TWA; see `.github/workflows/release-android.yml`). You can also install the **web IDE** as a PWA:
 
 1. Open the IDE in Chrome (Android) or Safari (iOS).
 2. **Add to Home Screen** / **Install app**.
 3. Launch from the home-screen icon (standalone display via `manifest.webmanifest` + `sw.js`).
 
-See the Android section on the [download page](/download/).
+See the Android section on the [download page](../../../ide/public/download/).
 
 ## Language server
 

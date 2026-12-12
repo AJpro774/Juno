@@ -1,6 +1,6 @@
 //! Segregated free-list heap allocator emitted into WASM.
 
-use wasm_encoder::{BlockType, Function, Instruction, MemArg, ValType};
+use wasm_encoder::{BlockType, Function, Instruction, MemArg, MemArgTarget, ValType};
 
 #[cfg(test)]
 mod tests {
@@ -109,7 +109,8 @@ pub fn emit_alloc(
     f.instruction(&Instruction::I32Load(MemArg {
         offset: 0,
         align: 2,
-        memory_index: 0,
+        target: MemArgTarget::Memory(0),
+        ordering: None,
     }));
     f.instruction(&Instruction::LocalSet(scratch4));
 
@@ -123,13 +124,15 @@ pub fn emit_alloc(
     f.instruction(&Instruction::I32Load(MemArg {
         offset: 4,
         align: 2,
-        memory_index: 0,
+        target: MemArgTarget::Memory(0),
+        ordering: None,
     }));
     f.instruction(&Instruction::LocalGet(scratch3));
     f.instruction(&Instruction::I32Store(MemArg {
         offset: 0,
         align: 2,
-        memory_index: 0,
+        target: MemArgTarget::Memory(0),
+        ordering: None,
     }));
     f.instruction(&Instruction::LocalGet(scratch2));
     f.instruction(&Instruction::I32Const(HEADER_SIZE as i32));
@@ -146,7 +149,8 @@ pub fn emit_alloc(
     f.instruction(&Instruction::I32Store(MemArg {
         offset: 0,
         align: 2,
-        memory_index: 0,
+        target: MemArgTarget::Memory(0),
+        ordering: None,
     }));
     f.instruction(&Instruction::LocalGet(scratch2));
     f.instruction(&Instruction::I32Const(HEADER_SIZE as i32));
@@ -173,7 +177,8 @@ pub fn emit_free(
     f.instruction(&Instruction::I32Load(MemArg {
         offset: 0,
         align: 2,
-        memory_index: 0,
+        target: MemArgTarget::Memory(0),
+        ordering: None,
     }));
     f.instruction(&Instruction::LocalSet(scratch2));
 
@@ -199,19 +204,22 @@ pub fn emit_free(
     f.instruction(&Instruction::I32Load(MemArg {
         offset: 0,
         align: 2,
-        memory_index: 0,
+        target: MemArgTarget::Memory(0),
+        ordering: None,
     }));
     f.instruction(&Instruction::LocalGet(scratch));
     f.instruction(&Instruction::I32Store(MemArg {
         offset: 4,
         align: 2,
-        memory_index: 0,
+        target: MemArgTarget::Memory(0),
+        ordering: None,
     }));
     f.instruction(&Instruction::LocalGet(scratch));
     f.instruction(&Instruction::LocalGet(scratch4));
     f.instruction(&Instruction::I32Store(MemArg {
         offset: 0,
         align: 2,
-        memory_index: 0,
+        target: MemArgTarget::Memory(0),
+        ordering: None,
     }));
 }
