@@ -42,7 +42,7 @@ bubblewrap build --skipPwaValidation
 
 For a full-screen TWA (no Chrome URL bar), publish
 [`ide/public/.well-known/assetlinks.json`](../ide/public/.well-known/assetlinks.json)
-with the SHA-256 of your **release** signing cert, then redeploy Netlify.
+with the SHA-256 of your **release** signing cert, then redeploy the hosted IDE (Vercel / `junoengine.vercel.app`).
 
 ```bash
 keytool -list -v -keystore android.keystore -alias juni

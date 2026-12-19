@@ -84,7 +84,7 @@ cd desktop && npm install && npm run dev
 | **Vercel** (canonical / latest) | https://junoengine.vercel.app/ |
 | **Netlify** (mirror) | https://junoengine.netlify.app/ |
 
-- Vercel: root [`vercel.json`](vercel.json) — Framework **Other**, install `npm install --prefix ide`, build `cd ide && npm run build`, output `ide/dist`, `NODE_VERSION=20`.
+- Vercel: root [`vercel.json`](vercel.json) — Framework **Other**, install `npm install --prefix ide`, build copies `sitemap.xml` then `cd ide && npm run build`, output `ide/dist`. Node comes from root `package.json` `engines.node` (`>=20`) or the Vercel project Node setting.
 - Netlify: root [`netlify.toml`](netlify.toml) — import the repo, or `npx netlify deploy --build --prod` from a full clone. See [docs/src/projects/netlify.md](docs/src/projects/netlify.md).
 
 ```bash
