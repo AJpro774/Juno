@@ -45,7 +45,7 @@ Open http://localhost:5173 — **Run** (⌘/Ctrl+Enter) compiles and executes; s
 ```bash
 cd examples/projects/hello_modules
 cargo run -p juni-cli -- build
-node ../../runtime/host.js hello_modules.wasm
+node ../../../runtime/host.js hello_modules.wasm
 ```
 
 Check all samples:
@@ -84,13 +84,13 @@ cd desktop && npm install && npm run dev
 | **Vercel** (canonical / latest) | https://junoengine.vercel.app/ |
 | **Netlify** (mirror) | https://junoengine.netlify.app/ |
 
-- Vercel: root [`vercel.json`](vercel.json) — Framework **Other**, install `npm install --prefix ide`, build `cd ide && npm run build`, output `ide/dist`, `NODE_VERSION=20`.
+- Vercel: root [`vercel.json`](vercel.json) — Framework **Other**, install `npm install --prefix ide`, build copies `sitemap.xml` then `cd ide && npm run build`, output `ide/dist`. Node comes from root `package.json` `engines.node` (`>=20`) or the Vercel project Node setting.
 - Netlify: root [`netlify.toml`](netlify.toml) — import the repo, or `npx netlify deploy --build --prod` from a full clone. See [docs/src/projects/netlify.md](docs/src/projects/netlify.md).
 
 ```bash
 git remote add origin https://github.com/AJpro774/Juno.git
 git push -u origin main
-git push origin v6.0.0
+git push origin v13.0.0
 ```
 
 ### Optional: GitHub Pages (legacy)

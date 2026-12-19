@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: "Existing release tag to upload APK to (e.g. v11.0.0). Empty = create/use draft from package version."
+        description: "Existing release tag to upload APK to (e.g. v13.0.0). Empty = create/use draft from package version."
         required: false
         default: ""
 

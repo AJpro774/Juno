@@ -4,12 +4,12 @@ Host the **Juni IDE** (or a game export) as a static site on [Netlify](https://w
 
 ## IDE (recommended)
 
-The repo root [`netlify.toml`](../../netlify.toml) builds the flat IDE (Netlify mirror; latest host is [junoengine.vercel.app](https://junoengine.vercel.app/)):
+The repo root [`netlify.toml`](../../../netlify.toml) builds the flat IDE (Netlify mirror; latest host is [junoengine.vercel.app](https://junoengine.vercel.app/)):
 
 | Setting | Value |
 |---------|--------|
 | Base directory | *(empty)* |
-| Build command | `cd ide && npm install && npm run build` (see `netlify.toml`) |
+| Build command | `(cp -f sitemap.xml ide/public/sitemap.xml \|\| true) && cd ide && npm install && npm run build` (see `netlify.toml`) |
 | Publish directory | `ide/dist` |
 | Asset base path | `/` (default Vite base) |
 
@@ -46,7 +46,7 @@ cd ide && npm run build:wasm
 # commit ide/public/pkg, then push
 ```
 
-GitHub Pages CI still runs `build:wasm` on every deploy — see [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml).
+GitHub Pages CI still runs `build:wasm` on every deploy — see [`.github/workflows/pages.yml`](../../../.github/workflows/pages.yml).
 
 ### SPA redirects
 
