@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "LuniSurge (Luni) \u2014 planning canvas built on LunoEngine",
+  "description": "LuniSurge (Luni) — planning canvas built on LunoEngine",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
@@ -11,7 +11,7 @@
     "preview": "vite preview"
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
   }
 }
