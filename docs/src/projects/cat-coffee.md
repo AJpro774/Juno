@@ -15,6 +15,16 @@ Open **Settings** → **UI appearance**. Themes:
 | Berryland | Berry jam pinks, kept readable |
 | Basic | High-contrast neutral |
 | Hacker | Terminal green on near-black |
+| Midnight | Deep night blue (v10.1) |
+| Sunrise | Warm dawn golds (v10.1) |
+| Ocean | Cool sea blues (v10.1) |
+| Lava | Embers and charcoal (v10.1) |
+| Mint | Soft mint greens (v10.1) |
+| Grape | Soft purple tones (v10.1) |
+| Paper | Clean print-like neutrals (v10.1) |
+| Neon | High-voltage accents (v10.1) |
+| Forest | Dense woodland greens (v10.1) |
+| Desert | Sand and sun-baked browns (v10.1) |
 
 Unknown or legacy values migrate to **Classic**. Preference is stored in `localStorage` (`juni.ui.appearance`).
 

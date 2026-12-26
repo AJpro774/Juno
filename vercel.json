@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "cd ide && npm run build",
+  "buildCommand": "(cp -f sitemap.xml ide/public/sitemap.xml || true) && cd ide && npm run build",
   "installCommand": "npm install --prefix ide",
   "outputDirectory": "ide/dist",
   "framework": null,

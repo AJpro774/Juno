@@ -8,7 +8,12 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SRC="${1:-$ROOT/dist/web}"
+if [[ $# -lt 1 ]]; then
+  echo "usage: $0 <path/to/dist/web> [output.zip]" >&2
+  echo "example: $0 examples/projects/platformer/dist/web" >&2
+  exit 1
+fi
+SRC="$1"
 OUT="${2:-}"
 
 if [[ ! -f "$SRC/index.html" ]]; then

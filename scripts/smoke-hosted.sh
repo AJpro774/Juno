@@ -4,11 +4,16 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT/ide"
 
+if [[ ! -d node_modules ]]; then
+  echo "Installing IDE dependencies..."
+  npm ci
+fi
+
 echo "Building WASM compiler..."
 npm run build:wasm
 
 echo "Building production IDE (GitHub Pages base)..."
-GITHUB_PAGES=true npm run build
+GITHUB_PAGES=true KUNI_BASE=/Juno/kuni/ LUNI_BASE=/Juno/luni/ npm run build
 
 echo ""
 echo "Smoke build OK. Preview with:"

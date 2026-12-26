@@ -17,7 +17,6 @@ juni-lsp = { workspace = true, default-features = false }
 wasm-bindgen.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-serde-wasm-bindgen.workspace = true
 base64.workspace = true
 
 [package.metadata.wasm-pack.profile.release]
