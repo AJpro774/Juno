@@ -4,6 +4,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT/ide"
 
+if [[ ! -d node_modules ]]; then
+  echo "Installing IDE dependencies..."
+  npm ci
+fi
+
 echo "Building WASM compiler..."
 npm run build:wasm
 

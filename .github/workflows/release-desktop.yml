@@ -308,7 +308,7 @@ jobs:
           releaseBody: |
             Desktop installers for Juni IDE (multi-arch).
 
-            Download the build that matches your OS and CPU, or use the [web download hub](/download/).
+            Download the build that matches your OS and CPU, or use the [web download hub](https://junoengine.vercel.app/download/).
 
             Platforms: macOS (Apple Silicon + Intel), Windows 10/11 (x64 + ARM64), Linux (x86_64 + ARM64).
             Android: download the APK from GitHub Releases (Bubblewrap TWA), or install the web IDE as a PWA.
